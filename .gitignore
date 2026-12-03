@@ -1,0 +1,34 @@
+# 构建产物
+bin/
+obj/
+publish/
+publish-single/
+
+# NuGet / .NET 缓存
+.nuget/
+.dotnethome/
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+
+# 运行时数据库（首次启动自动创建）
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# 临时探测与内部数据
+_probe/
+.workbuddy-ai/
+ig5-README.md
+ig5-inspect/
+
+# 课程模板（非项目内容）
+2026年软件综合实践（2）-课程报告-模版—开课前填写前2页.doc
+
+# 系统文件
+Thumbs.db
+.DS_Store

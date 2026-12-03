@@ -1,0 +1,142 @@
+<Window x:Class="HullParametricSystem.UI.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="船体参数化建模系统 — 登录"
+        Height="580" Width="440"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="#4B5563" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" Background="White" BorderBrush="#D1D5DB"
+                                BorderThickness="1" CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2563EB" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PasswordInput" TargetType="PasswordBox">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="Bd" Background="White" BorderBrush="#D1D5DB"
+                                BorderThickness="1" CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2563EB" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Background" Value="#2563EB" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1D4ED8" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#93C5FD" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#E0E7FF" Offset="0" />
+                <GradientStop Color="#F8FAFC" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Border Width="356" Padding="32,30" Background="White" CornerRadius="12"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.14" />
+            </Border.Effect>
+
+            <StackPanel>
+                <TextBlock Text="船体参数化线型建模" FontSize="22" FontWeight="Bold"
+                           Foreground="#111827" />
+                <TextBlock Text="静水力性能评估系统 · 概念设计" FontSize="12"
+                           Foreground="#6B7280" Margin="0,6,0,0" />
+
+                <Border Height="1" Background="#E5E7EB" Margin="0,22,0,22" />
+
+                <TextBlock Text="用户名" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="UsernameBox" Style="{StaticResource InputBox}"
+                         Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Text="密码" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+                <PasswordBox x:Name="PasswordBox" Style="{StaticResource PasswordInput}"
+                             PasswordChanged="PasswordBox_OnPasswordChanged" />
+
+                <TextBlock Text="{Binding ErrorMessage}" Foreground="#DC2626" FontSize="12"
+                           Margin="0,12,0,0" TextWrapping="Wrap"
+                           Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+
+                <Button Content="登 录" Style="{StaticResource PrimaryButton}"
+                        Margin="0,18,0,0" IsDefault="True"
+                        Command="{Binding LoginCommand}" />
+
+                <TextBlock FontSize="11" Foreground="#9CA3AF" Margin="0,20,0,0"
+                           TextAlignment="Center" LineHeight="18">
+                    测试账号：designer1 / reviewer1 / admin1<LineBreak />
+                    初始密码：password123
+                </TextBlock>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
