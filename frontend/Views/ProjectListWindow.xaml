@@ -35,7 +35,16 @@
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="UserText" FontSize="13" Foreground="#374151" VerticalAlignment="Center" />
-                    <Button Content="退出登录" Click="Logout_Click" Margin="16,0,0,0"
+                    <Button x:Name="ReviewCenterButton" Content="审校中心" Click="OpenReviewCenter_Click"
+                            Margin="16,0,0,0" Padding="12,6" Cursor="Hand" Visibility="Collapsed"
+                            Background="#7C3AED" Foreground="White" BorderThickness="0" />
+                    <Button x:Name="UserManagementButton" Content="用户管理" Click="OpenUserManagement_Click"
+                            Margin="8,0,0,0" Padding="12,6" Cursor="Hand" Visibility="Collapsed"
+                            Background="#2563EB" Foreground="White" BorderThickness="0" />
+                    <Button x:Name="TemplateManagementButton" Content="模板管理" Click="OpenTemplateManagement_Click"
+                            Margin="8,0,0,0" Padding="12,6" Cursor="Hand" Visibility="Collapsed"
+                            Background="#059669" Foreground="White" BorderThickness="0" />
+                    <Button Content="退出登录" Click="Logout_Click" Margin="8,0,0,0"
                             Padding="12,6" Cursor="Hand" />
                 </StackPanel>
             </Grid>

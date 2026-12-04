@@ -17,6 +17,9 @@ public sealed class SchemeSnapshot
 
     public HydrostaticResult Hydro { get; init; } = null!;
 
+    /// <summary>评审状态：draft / pending / approved / rejected。</summary>
+    public string ReviewStatus { get; init; } = "draft";
+
     public string? ChangeNote { get; init; }
 
     public DateTime CreatedAt { get; init; }

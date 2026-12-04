@@ -2,6 +2,7 @@ using System.Text.Json;
 using HullParametricSystem.Core.Entities;
 using HullParametricSystem.Core.Exceptions;
 using HullParametricSystem.Core.Models;
+using HullParametricSystem.Core.Security;
 using HullParametricSystem.Data;
 
 namespace HullParametricSystem.Core.Services;
@@ -41,17 +42,15 @@ public class SchemeService
             throw new ValidationException("方案名称不能为空");
         }
 
+        // 先做权限与状态校验，避免越权请求触发无效建模
+        using var db = new ApplicationDbContext();
+        var user = AccessControl.RequireUser(db, creatorId);
+        AccessControl.RequireSchemeAuthoring(db, projectId, user);
+
         // 建模与静水力摘要随快照一起固化
         var model = _modeling.Generate(parameters, ModelingResolution.High);
         var hydro = _hydrostatic.Calculate(model, parameters.T);
         var curves = _hydrostatic.CalculateCurves(model, 12);
-
-        using var db = new ApplicationDbContext();
-        var project = db.ShipProjects.Find(projectId) ?? throw new NotFoundException("项目不存在");
-        if (project.DesignerId.HasValue && project.DesignerId.Value != creatorId)
-        {
-            throw new AuthorizationException("无权在该项目下保存方案");
-        }
 
         var version = NextVersion(db, projectId);
         var scheme = new HullScheme
@@ -79,14 +78,18 @@ public class SchemeService
             SchemeName = schemeName,
             Parameters = parameters,
             Hydro = hydro,
+            ReviewStatus = scheme.ReviewStatus,
             ChangeNote = changeNote,
             CreatedAt = scheme.CreatedAt,
         };
     }
 
-    public IReadOnlyList<SchemeSnapshot> List(int projectId)
+    public IReadOnlyList<SchemeSnapshot> List(int projectId, int userId)
     {
         using var db = new ApplicationDbContext();
+        var user = AccessControl.RequireUser(db, userId);
+        AccessControl.RequireVisibleProject(db, projectId, user);
+
         return db.HullSchemes
             .Where(s => s.ProjectId == projectId)
             .OrderBy(s => s.CreatedAt)
@@ -95,22 +98,25 @@ public class SchemeService
             .ToList();
     }
 
-    public SchemeSnapshot Get(int schemeId)
+    public SchemeSnapshot Get(int schemeId, int userId)
     {
         using var db = new ApplicationDbContext();
-        var entity = db.HullSchemes.Find(schemeId) ?? throw new NotFoundException("方案不存在");
+        var user = AccessControl.RequireUser(db, userId);
+        var entity = AccessControl.RequireVisibleScheme(db, schemeId, user);
         return ToSnapshot(entity);
     }
 
     /// <summary>基于历史版本派生新方案（版本回滚/分支）。</summary>
-    public SchemeSnapshot Derive(int sourceSchemeId, int creatorId, string newName, string? changeNote)
+    public SchemeSnapshot Derive(int sourceSchemeId, int userId, string newName, string? changeNote)
     {
-        var source = Get(sourceSchemeId);
-        return Save(source.ProjectId, creatorId, source.Parameters, newName, changeNote);
+        using var db = new ApplicationDbContext();
+        var user = AccessControl.RequireUser(db, userId);
+        var source = ToSnapshot(AccessControl.RequireVisibleScheme(db, sourceSchemeId, user));
+        return Save(source.ProjectId, userId, source.Parameters, newName, changeNote);
     }
 
     /// <summary>2~4 个方案的关键指标对比矩阵。</summary>
-    public SchemeComparison Compare(IReadOnlyList<int> schemeIds)
+    public SchemeComparison Compare(IReadOnlyList<int> schemeIds, int userId)
     {
         ArgumentNullException.ThrowIfNull(schemeIds);
         if (schemeIds.Count < 2 || schemeIds.Count > 4)
@@ -118,7 +124,7 @@ public class SchemeService
             throw new ValidationException("方案对比需要 2 ~ 4 个方案");
         }
 
-        var schemes = schemeIds.Select(Get).ToList();
+        var schemes = schemeIds.Select(id => Get(id, userId)).ToList();
         var rows = new List<ComparisonRow>();
 
         void AddRow(string label, string unit, Func<SchemeSnapshot, double> selector)
@@ -180,6 +186,7 @@ public class SchemeService
             SchemeName = entity.SchemeName,
             Parameters = parameters,
             Hydro = hydro,
+            ReviewStatus = entity.ReviewStatus,
             ChangeNote = entity.ChangeNote,
             CreatedAt = entity.CreatedAt,
         };

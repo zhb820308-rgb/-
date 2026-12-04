@@ -11,15 +11,16 @@
 | 03 | [使用文档](03-使用文档.md) | 279 行 | 环境要求、构建启动、登录、项目管理、建模工作台、型线/静水力/对比窗口、导出、10 条 FAQ、操作速查 | 最终用户、验收测试人员 |
 | 04 | [代码说明与构建文档](04-代码说明与构建文档.md) | 846 行 | 16 章：数据层、异常、认证、校验、B 样条、三维建模、二维切片、静水力、方案管理、导出、前端 7 个模块、构建/发布/扩展指南 | 开发者、二次开发人员 |
 | 05 | [测试文档](05-测试文档.md) | 338 行 | 四层测试策略、7 个测试项目 173 项用例明细、执行结果、12 条缺陷记录、已知限制、回归流程 | 测试人员、评审人 |
-| 06 | [详细设计文档](06-详细设计文档.md) | 约 500 行 | 设计目标与原则、分层职责与依赖规则、数据设计（逻辑/物理/JSON）、**服务接口契约总表**、错误码设计、6 类算法设计（SAC/型线/网格/B样条/静水力）、交互与安全设计、**10 条设计权衡记录**、需求-设计-实现-测试追踪矩阵 | 开发者、架构评审、答辩 |
+| 06 | [详细设计文档](06-详细设计文档.md) | 约 600 行 | 设计目标与原则、分层职责与依赖规则、数据设计（逻辑/物理/JSON）、**服务接口契约总表**、错误码设计、**评审状态机**、6 类算法设计、交互与安全设计、**10 条设计权衡记录**、需求-设计-实现-测试追踪矩阵 | 开发者、架构评审、答辩 |
+| — | [变更日志](CHANGELOG.md) | — | 按阶段记录代码与文档改动（阶段 1 权限闭环、阶段 2 迁移与评审） | 全部 |
 
 ## 项目速览
 
 - **应用形态**：Windows 单体桌面应用（.exe），本地运行，零外部服务依赖
 - **技术栈**：C# / .NET 7 / WPF / HelixToolkit.Wpf / geometry3Sharp / EF Core / SQLite
 - **代码规模**：约 6,400 行（后端 2,863 / 前端 1,926 / 测试 1,594）
-- **自动化测试**：7 个自测项目，**173 项断言全部通过**
-- **核心链路**：登录 → 建项目 → 参数校验 → 三维建模 → 型线切片 → 静水力计算 → 方案快照/对比 → STL/OBJ/CSV 导出
+- **自动化测试**：12 个自测项目，**254 项断言全部通过**
+- **核心链路**：登录 → 建项目 → 参数校验 → 三维建模 → 型线切片 → 静水力计算 → 方案快照/对比 → 提交评审 → 审校通过/驳回 → STL/OBJ/CSV 导出
 
 ## 推荐阅读顺序
 
@@ -39,16 +40,16 @@
 | 章节 | 内容 |
 | --- | --- |
 | 1 | 解决方案结构 |
-| 2 | 数据层（DbConfig / DbContext / 初始化） |
-| 3 | 实体与常量 |
+| 2 | 数据层（DbConfig / DbContext / 初始化 / **SchemaMigrator**） |
+| 3 | 实体与常量（含 ReviewRecord、评审状态） |
 | 4 | 异常体系（40001~50001） |
-| 5 | 认证模块（AuthService / JWT / BCrypt） |
+| 5 | 认证模块（AuthService / JWT / BCrypt / **AccessControl**） |
 | 6 | 参数校验（规则、容差、级联抑制） |
 | 7 | B 样条引擎（参数化、节点、控制点反解、de Boor、导数） |
 | 8 | 三维建模（SAC、型线标定、网格拓扑） |
 | 9 | 二维切片（三视图、任意切片、型值表） |
 | 10 | 静水力（站面积、沿船长积分、公式表） |
-| 11 | 方案管理（快照、派生、对比） |
+| 11 | 方案管理（快照、派生、对比、**评审服务、用户管理、模板管理**） |
 | 12 | 导出（STL/OBJ/CSV） |
 | 13 | 前端 7 个模块（App、MVVM、6 个窗口） |
 | 14 | 构建、运行、发布、NuGet 配置 |
@@ -65,7 +66,7 @@ dotnet build frontend/HullParametricSystem.UI.csproj
 dotnet run --project frontend/HullParametricSystem.UI.csproj
 
 # 运行全部自测
-for p in AuthSelfTest ParamValidatorTest BSplineTest ModelingTest SlicerTest HydrostaticTest IntegrationTest; do
+for p in AuthSelfTest ParamValidatorTest BSplineTest ModelingTest SlicerTest HydrostaticTest IntegrationTest AccessControlTest MigrationTest ReviewTest AdminTest TemplateTest; do
   dotnet run --project tools/$p/$p.csproj
 done
 ```

@@ -72,7 +72,7 @@ Check("创建项目", () =>
 });
 Check("项目列表包含新项目", () =>
 {
-    var list = projects.List(designer!.Id, designer.Role);
+    var list = projects.List(designer!.Id);
     if (!list.Any(p => p.ProjectCode == "P-2026-001")) throw new Exception("列表缺少项目");
 });
 Expect<ValidationException>("重复项目编号被拒绝", () =>
@@ -108,7 +108,7 @@ Check("保存 V1.1（型宽 30→32）", () =>
 
 Check("版本列表返回 2 个方案", () =>
 {
-    var list = schemes.List(project!.Id);
+    var list = schemes.List(project!.Id, designer!.Id);
     if (list.Count != 2) throw new Exception($"实际 {list.Count}");
 });
 
@@ -116,7 +116,7 @@ Console.WriteLine("== 方案对比 ==");
 SchemeComparison? comparison = null;
 Check("2 方案对比生成 16 行指标", () =>
 {
-    comparison = schemes.Compare(new[] { v1!.Id, v2!.Id });
+    comparison = schemes.Compare(new[] { v1!.Id, v2!.Id }, designer!.Id);
     if (comparison.Schemes.Count != 2) throw new Exception("方案数不符");
     if (comparison.Rows.Count != 16) throw new Exception($"行数 {comparison.Rows.Count}");
 });
@@ -133,7 +133,7 @@ Check("排水体积行体现加宽增益", () =>
     if (row.Values[1] <= row.Values[0]) throw new Exception($"{row.FormattedValues}");
     Console.WriteLine($"        （∇：{row.FormattedValues}）");
 });
-Expect<ValidationException>("仅 1 个方案时拒绝对比", () => schemes.Compare(new[] { v1!.Id }));
+Expect<ValidationException>("仅 1 个方案时拒绝对比", () => schemes.Compare(new[] { v1!.Id }, designer!.Id));
 
 Console.WriteLine("== 版本派生（回滚） ==");
 SchemeSnapshot? v3 = null;
@@ -153,26 +153,26 @@ var model = modeling.Generate(baseParams, ModelingResolution.High);
 
 Check("导出 STL", () =>
 {
-    var path = export.ExportStl(model, Path.Combine(exportDir, "bulk_carrier.stl"));
+    var path = export.ExportStl(model, Path.Combine(exportDir, "bulk_carrier.stl"), project!.Id, designer!.Id);
     if (new FileInfo(path).Length < 100_000) throw new Exception("文件过小");
     Console.WriteLine($"        （{new FileInfo(path).Length / 1024} KB）");
 });
 Check("导出 OBJ", () =>
 {
-    var path = export.ExportObj(model, Path.Combine(exportDir, "bulk_carrier.obj"));
+    var path = export.ExportObj(model, Path.Combine(exportDir, "bulk_carrier.obj"), project!.Id, designer!.Id);
     if (new FileInfo(path).Length < 10_000) throw new Exception("文件过小");
     Console.WriteLine($"        （{new FileInfo(path).Length / 1024} KB）");
 });
 Check("导出型值表 CSV", () =>
 {
-    var path = export.ExportOffsetsCsv(model, Path.Combine(exportDir, "offsets.csv"));
+    var path = export.ExportOffsetsCsv(model, Path.Combine(exportDir, "offsets.csv"), project!.Id, designer!.Id);
     var lines = File.ReadAllLines(path);
     if (lines.Length != 42) throw new Exception($"行数 {lines.Length}（期望 41 站 + 表头）");
 });
 Check("导出静水力 CSV", () =>
 {
     var hydro = new HydrostaticService().CalculateCurves(model, 12);
-    var path = export.ExportHydroCsv(hydro, Path.Combine(exportDir, "hydrostatics.csv"));
+    var path = export.ExportHydroCsv(hydro, Path.Combine(exportDir, "hydrostatics.csv"), project!.Id, designer!.Id);
     var lines = File.ReadAllLines(path);
     if (lines.Length != 13) throw new Exception($"行数 {lines.Length}（期望 12 梯度 + 表头）");
 });
@@ -181,7 +181,7 @@ Console.WriteLine("== 权限 ==");
 var other = auth.Register("designer2", "password123");
 Expect<AuthorizationException>("其他设计员不能保存方案到他人项目", () =>
     schemes.Save(project!.Id, other.Id, baseParams, "越权方案", null));
-Expect<NotFoundException>("不存在的方案抛 40401", () => schemes.Get(99999));
+Expect<NotFoundException>("不存在的方案抛 40401", () => schemes.Get(99999, designer!.Id));
 
 Console.WriteLine();
 Console.WriteLine($"结果：{passed} 通过 / {failed} 失败");

@@ -1,0 +1,86 @@
+<Window x:Class="HullParametricSystem.UI.Views.UserManagementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="用户管理" Height="640" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1">
+            <Grid Margin="20,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="用户管理" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="UserText" FontSize="12" Foreground="#6B7280"
+                               Margin="16,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Content="刷新" Click="Refresh_Click" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Padding="12,5" Cursor="Hand" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Margin="0,0,12,0" Background="White"
+                    BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8">
+                <DataGrid x:Name="UserGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                          HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          FontSize="12" SelectionChanged="User_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="60" />
+                        <DataGridTextColumn Header="用户名" Binding="{Binding Username}" Width="*" />
+                        <DataGridTextColumn Header="角色" Binding="{Binding Role}" Width="100" />
+                        <DataGridTextColumn Header="状态" Binding="{Binding IsActive}" Width="80" />
+                        <DataGridTextColumn Header="创建时间" Binding="{Binding CreatedAt, StringFormat=yyyy-MM-dd}" Width="120" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="1" Background="White" BorderBrush="#E5E7EB"
+                    BorderThickness="1" CornerRadius="8">
+                <StackPanel Margin="18">
+                    <TextBlock Text="当前选中" FontSize="13" FontWeight="SemiBold" />
+                    <TextBlock x:Name="SelectedText" Text="未选择用户" FontSize="12"
+                               Foreground="#6B7280" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                    <TextBlock Text="调整角色" FontSize="12" Foreground="#6B7280" Margin="0,16,0,4" />
+                    <ComboBox x:Name="RoleCombo" Height="30">
+                        <ComboBoxItem Content="designer" />
+                        <ComboBoxItem Content="reviewer" />
+                        <ComboBoxItem Content="admin" />
+                    </ComboBox>
+                    <Button Content="应用角色" Click="ChangeRole_Click" Height="34" Margin="0,8,0,0"
+                            Background="#2563EB" Foreground="White" BorderThickness="0" Cursor="Hand" />
+
+                    <TextBlock Text="重置密码" FontSize="12" Foreground="#6B7280" Margin="0,16,0,4" />
+                    <TextBox x:Name="PasswordBox" Height="30" Padding="8,2" />
+                    <Button Content="重置密码" Click="ResetPassword_Click" Height="34" Margin="0,8,0,0"
+                            Background="#B45309" Foreground="White" BorderThickness="0" Cursor="Hand" />
+
+                    <Button Content="停用 / 启用账号" Click="ToggleActive_Click" Height="34" Margin="0,16,0,0"
+                            Background="#DC2626" Foreground="White" BorderThickness="0" Cursor="Hand" />
+
+                    <TextBlock x:Name="MessageText" FontSize="12" Margin="0,14,0,0"
+                               TextWrapping="Wrap" Foreground="#DC2626" />
+                    <TextBlock Text="规则：不能停用或降权最后一个管理员；不能停用自己；审校员被指派到活动项目时需先改派。"
+                               FontSize="11" Foreground="#9CA3AF" Margin="0,14,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#F1F5F9" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0">
+            <TextBlock x:Name="StatusText" FontSize="11" Foreground="#6B7280"
+                       Margin="20,0" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>

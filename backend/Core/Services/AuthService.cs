@@ -67,6 +67,11 @@ public class AuthService
             throw new AuthenticationException("密码错误");
         }
 
+        if (!user.IsActive)
+        {
+            throw new AuthenticationException("账号已停用");
+        }
+
         return _tokenProvider.Generate(user.Id, user.Username, user.Role);
     }
 
@@ -98,6 +103,11 @@ public class AuthService
         using var db = new ApplicationDbContext();
         var user = db.Users.Find(userId)
             ?? throw new NotFoundException("用户不存在");
+
+        if (!user.IsActive)
+        {
+            throw new AuthenticationException("账号已停用");
+        }
 
         return ToSession(user);
     }

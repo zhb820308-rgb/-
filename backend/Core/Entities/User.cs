@@ -11,5 +11,8 @@ public class User
 
     public string Role { get; set; } = Roles.Designer;
 
+    /// <summary>账号是否启用；停用后禁止登录与任何业务调用。</summary>
+    public bool IsActive { get; set; } = true;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

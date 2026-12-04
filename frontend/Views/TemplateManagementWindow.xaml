@@ -1,0 +1,163 @@
+<Window x:Class="HullParametricSystem.UI.Views.TemplateManagementWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="母型船模板管理" Height="720" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        Background="#F8FAFC">
+
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#6B7280" />
+            <Setter Property="Margin" Value="0,8,0,4" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1">
+            <Grid Margin="20,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="母型船模板管理" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="UserText" FontSize="12" Foreground="#6B7280"
+                               Margin="16,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Content="刷新" Click="Refresh_Click" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Padding="12,5" Cursor="Hand" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Margin="0,0,12,0" Background="White"
+                    BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="模板列表" FontSize="13" FontWeight="SemiBold"
+                               Margin="14,0" VerticalAlignment="Center" />
+                    <DataGrid Grid.Row="1" x:Name="TemplateGrid" AutoGenerateColumns="False"
+                              IsReadOnly="True" HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal" FontSize="12"
+                              SelectionChanged="Template_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="模板名称" Binding="{Binding TemplateName}" Width="*" />
+                            <DataGridTextColumn Header="船型" Binding="{Binding ShipType}" Width="100" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="White" BorderBrush="#E5E7EB"
+                    BorderThickness="1" CornerRadius="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <TextBlock Text="模板信息" FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock Text="模板名称" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="NameBox" />
+                        <TextBlock Text="船型分类" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TypeBox" />
+
+                        <TextBlock Text="参数" FontSize="13" FontWeight="SemiBold" Margin="0,16,0,0" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Grid.Column="0">
+                                <TextBlock Text="垂线间长 Lpp (m)" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="LppBox" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="2">
+                                <TextBlock Text="型宽 B (m)" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="BBox" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0">
+                                <TextBlock Text="型深 D (m)" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="DBox" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="2">
+                                <TextBlock Text="设计吃水 T (m)" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="TBox" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0">
+                                <TextBlock Text="方形系数 CB" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="CBBox" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="中横剖面系数 CM" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="CMBox" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="3" Grid.Column="0">
+                                <TextBlock Text="水线面系数 CWP" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="CWPBox" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="2">
+                                <TextBlock Text="平行中体长度比 Kpm" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="KpmBox" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="4" Grid.Column="0">
+                                <TextBlock Text="龙骨底斜度 β (°)" Style="{StaticResource FieldLabel}" />
+                                <TextBox x:Name="BetaBox" Text="0" />
+                            </StackPanel>
+                        </Grid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <Button Content="新增模板" Click="Create_Click" Width="110" Height="36"
+                                    Background="#059669" Foreground="White" BorderThickness="0"
+                                    FontSize="12" Cursor="Hand" />
+                            <Button Content="保存修改" Click="Update_Click" Width="110" Height="36"
+                                    Margin="10,0,0,0" Background="#2563EB" Foreground="White"
+                                    BorderThickness="0" FontSize="12" Cursor="Hand" />
+                            <Button Content="删除模板" Click="Delete_Click" Width="110" Height="36"
+                                    Margin="10,0,0,0" Background="#DC2626" Foreground="White"
+                                    BorderThickness="0" FontSize="12" Cursor="Hand" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="MessageText" FontSize="12" Margin="0,12,0,0"
+                                   TextWrapping="Wrap" Foreground="#DC2626" />
+                        <TextBlock Text="说明：删除模板不影响已有方案快照（方案参数已独立保存）；参数须通过工程校验。"
+                                   FontSize="11" Foreground="#9CA3AF" Margin="0,12,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#F1F5F9" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0">
+            <TextBlock x:Name="StatusText" FontSize="11" Foreground="#6B7280"
+                       Margin="20,0" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>

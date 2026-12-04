@@ -166,17 +166,37 @@
                         <TextBlock Text="变更说明" FontSize="12" Foreground="#6B7280" Margin="0,8,0,4" />
                         <TextBox x:Name="NoteBox" Height="56" AcceptsReturn="True"
                                  TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="8,6" />
-                        <Button Content="保存为版本" Click="SaveScheme_Click" Height="38" Margin="0,10,0,0"
+                        <Button x:Name="SaveButton" Content="保存为版本" Click="SaveScheme_Click" Height="38" Margin="0,10,0,0"
                                 Background="#059669" Foreground="White" BorderThickness="0"
                                 FontSize="13" Cursor="Hand" />
 
                         <Border Height="1" Background="#E5E7EB" Margin="0,18" />
 
-                        <TextBlock Text="导出当前模型" FontSize="13" FontWeight="SemiBold" />
-                        <Button Content="导出 STL" Click="ExportStl_Click" Height="34" Margin="0,10,0,0" Cursor="Hand" />
-                        <Button Content="导出 OBJ" Click="ExportObj_Click" Height="34" Margin="0,6,0,0" Cursor="Hand" />
-                        <Button Content="导出型值表 CSV" Click="ExportOffsets_Click" Height="34" Margin="0,6,0,0" Cursor="Hand" />
-                        <Button Content="导出静水力 CSV" Click="ExportHydro_Click" Height="34" Margin="0,6,0,0" Cursor="Hand" />
+                        <TextBlock Text="评审状态" FontSize="13" FontWeight="SemiBold" />
+                        <TextBlock x:Name="ReviewStatusText" Text="尚未保存方案" FontSize="12"
+                                   Foreground="#374151" Margin="0,8,0,0" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ReviewCommentText" FontSize="12" Foreground="#B45309"
+                                   Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+                        <Button x:Name="SubmitReviewButton" Content="提交评审" Click="SubmitReview_Click"
+                                Height="34" Margin="0,10,0,0" Background="#7C3AED" Foreground="White"
+                                BorderThickness="0" FontSize="12" Cursor="Hand" IsEnabled="False" />
+                        <Button x:Name="DeriveButton" Content="基于此版本修订" Click="Derive_Click"
+                                Height="34" Margin="0,6,0,0" FontSize="12" Cursor="Hand"
+                                Visibility="Collapsed" />
+
+                        <Border Height="1" Background="#E5E7EB" Margin="0,18" />
+
+                        <StackPanel x:Name="ExportPanel">
+                            <TextBlock Text="导出当前模型" FontSize="13" FontWeight="SemiBold" />
+                            <Button Content="导出 STL" Click="ExportStl_Click" Height="34" Margin="0,10,0,0" Cursor="Hand" />
+                            <Button Content="导出 OBJ" Click="ExportObj_Click" Height="34" Margin="0,6,0,0" Cursor="Hand" />
+                            <Button Content="导出型值表 CSV" Click="ExportOffsets_Click" Height="34" Margin="0,6,0,0" Cursor="Hand" />
+                            <Button Content="导出静水力 CSV" Click="ExportHydro_Click" Height="34" Margin="0,6,0,0" Cursor="Hand" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="ReadOnlyHint" Text="只读模式：当前账号无权编辑该项目的方案"
+                                   FontSize="12" Foreground="#B45309" Margin="0,14,0,0"
+                                   TextWrapping="Wrap" Visibility="Collapsed" />
                     </StackPanel>
                 </ScrollViewer>
             </Border>

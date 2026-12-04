@@ -19,6 +19,7 @@ publish-single/
 database/*.db
 database/*.db-shm
 database/*.db-wal
+database/*.db.bak-*
 
 # 临时探测与内部数据
 _probe/
@@ -32,3 +33,7 @@ ig5-inspect/
 # 系统文件
 Thumbs.db
 .DS_Store
+
+# 本地升级与备份产物
+Backup/
+UpgradeLog.htm

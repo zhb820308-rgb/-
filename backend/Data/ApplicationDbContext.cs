@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using HullParametricSystem.Core;
 using HullParametricSystem.Core.Entities;
 
 namespace HullParametricSystem.Data;
@@ -13,6 +14,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<HullScheme> HullSchemes => Set<HullScheme>();
 
     public DbSet<HullTemplate> HullTemplates => Set<HullTemplate>();
+
+    public DbSet<ReviewRecord> ReviewRecords => Set<ReviewRecord>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -32,6 +35,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Username).HasColumnName("username").IsRequired().HasMaxLength(64);
             e.Property(x => x.PasswordHash).HasColumnName("password_hash").IsRequired();
             e.Property(x => x.Role).HasColumnName("role").IsRequired().HasMaxLength(16);
+            e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.HasIndex(x => x.Username).IsUnique();
         });
@@ -75,6 +79,9 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.HydroCurvesJson).HasColumnName("hydro_curves_json");
             e.Property(x => x.ChangeNote).HasColumnName("change_note");
             e.Property(x => x.CreatorId).HasColumnName("creator_id");
+            e.Property(x => x.ReviewStatus).HasColumnName("review_status")
+                .IsRequired().HasMaxLength(16).HasDefaultValue(ReviewStatus.Draft);
+            e.Property(x => x.SubmittedAt).HasColumnName("submitted_at");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
 
@@ -98,6 +105,29 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ShipType).HasColumnName("ship_type").HasMaxLength(32);
             e.Property(x => x.ParamsJson).HasColumnName("params_json").IsRequired();
             e.HasIndex(x => x.TemplateName).IsUnique();
+        });
+
+        modelBuilder.Entity<ReviewRecord>(e =>
+        {
+            e.ToTable("review_records");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.SchemeId).HasColumnName("scheme_id");
+            e.Property(x => x.ReviewerId).HasColumnName("reviewer_id");
+            e.Property(x => x.Decision).HasColumnName("decision").IsRequired().HasMaxLength(16);
+            e.Property(x => x.Comment).HasColumnName("comment").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.HasIndex(x => x.SchemeId);
+
+            e.HasOne(x => x.Scheme)
+                .WithMany(s => s.ReviewRecords)
+                .HasForeignKey(x => x.SchemeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasOne(x => x.Reviewer)
+                .WithMany()
+                .HasForeignKey(x => x.ReviewerId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

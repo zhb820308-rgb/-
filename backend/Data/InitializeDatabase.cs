@@ -28,9 +28,19 @@ public static class InitializeDatabase
             Directory.CreateDirectory(dir);
         }
 
-        using var db = new ApplicationDbContext();
-        db.Database.EnsureCreated();
-        Seed(db);
+        using (var db = new ApplicationDbContext())
+        {
+            db.Database.EnsureCreated();
+        }
+
+        // 已有库补齐新字段/新表（新装库此处仅写入 schema 版本号）
+        SchemaMigrator.Migrate(path);
+
+        using (var db = new ApplicationDbContext())
+        {
+            Seed(db);
+        }
+
         return path;
     }
 

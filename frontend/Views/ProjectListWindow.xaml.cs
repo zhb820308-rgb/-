@@ -26,6 +26,15 @@ public partial class ProjectListWindow : Window
         _token = token;
 
         UserText.Text = $"当前用户：{user.Username}（{RoleDisplay(user.Role)}）";
+        ReviewCenterButton.Visibility = user.Role == Roles.Reviewer
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        UserManagementButton.Visibility = user.Role == Roles.Admin
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+        TemplateManagementButton.Visibility = user.Role == Roles.Admin
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         Loaded += (_, _) => Reload();
     }
 
@@ -35,7 +44,7 @@ public partial class ProjectListWindow : Window
     {
         try
         {
-            _items = _projects.List(_user.Id, _user.Role).ToList();
+            _items = _projects.List(_user.Id).ToList();
             ProjectGrid.ItemsSource = _items;
             StatusText.Text = $"共 {_items.Count} 个项目";
             DbPathText.Text = $"数据库：{DbConfig.DatabasePath}";
@@ -84,6 +93,21 @@ public partial class ProjectListWindow : Window
         {
             Open_Click(sender, e);
         }
+    }
+
+    private void OpenReviewCenter_Click(object sender, RoutedEventArgs e)
+    {
+        new ReviewCenterWindow(_user, _token).Show();
+    }
+
+    private void OpenUserManagement_Click(object sender, RoutedEventArgs e)
+    {
+        new UserManagementWindow(_user).Show();
+    }
+
+    private void OpenTemplateManagement_Click(object sender, RoutedEventArgs e)
+    {
+        new TemplateManagementWindow(_user).Show();
     }
 
     private void Logout_Click(object sender, RoutedEventArgs e) => LogoutRequested?.Invoke();

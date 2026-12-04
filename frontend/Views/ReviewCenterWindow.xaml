@@ -1,0 +1,106 @@
+<Window x:Class="HullParametricSystem.UI.Views.ReviewCenterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="审校中心" Height="760" Width="1180"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        Background="#F8FAFC">
+
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="BorderBrush" Value="#D1D5DB" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1">
+            <Grid Margin="20,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="审校中心" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock x:Name="UserText" FontSize="12" Foreground="#6B7280"
+                               Margin="16,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Content="刷新" Click="Refresh_Click" HorizontalAlignment="Right"
+                        VerticalAlignment="Center" Padding="12,5" Cursor="Hand" />
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- 待审列表 -->
+            <Border Grid.Column="0" Margin="0,0,12,0" Background="White"
+                    BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="待审方案" FontSize="13" FontWeight="SemiBold"
+                               Margin="14,0" VerticalAlignment="Center" />
+                    <ListBox Grid.Row="1" x:Name="PendingList" SelectionChanged="Pending_SelectionChanged"
+                             BorderThickness="0" FontSize="12" />
+                </Grid>
+            </Border>
+
+            <!-- 详情 -->
+            <Border Grid.Column="1" Background="White" BorderBrush="#E5E7EB"
+                    BorderThickness="1" CornerRadius="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20">
+                        <TextBlock x:Name="DetailTitle" Text="请选择待审方案" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="DetailMeta" FontSize="12" Foreground="#6B7280" Margin="0,6,0,0" />
+
+                        <TextBlock Text="参数摘要" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,8" />
+                        <TextBlock x:Name="ParamText" FontSize="12" Foreground="#374151" LineHeight="22" />
+
+                        <TextBlock Text="静水力摘要（设计吃水）" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,8" />
+                        <TextBlock x:Name="HydroText" FontSize="12" Foreground="#374151" LineHeight="22" />
+
+                        <TextBlock Text="评审历史" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,8" />
+                        <DataGrid x:Name="HistoryGrid" Height="120" IsReadOnly="True"
+                                  AutoGenerateColumns="False" FontSize="11"
+                                  GridLinesVisibility="All" HeadersVisibility="Column">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="审校员" Binding="{Binding ReviewerName}" Width="100" />
+                                <DataGridTextColumn Header="结论" Binding="{Binding Decision}" Width="90" />
+                                <DataGridTextColumn Header="意见" Binding="{Binding Comment}" Width="*" />
+                                <DataGridTextColumn Header="时间" Binding="{Binding CreatedAt, StringFormat=yyyy-MM-dd HH:mm}" Width="140" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="评审批注意见（必填）" FontSize="13" FontWeight="SemiBold" Margin="0,18,0,8" />
+                        <TextBox x:Name="CommentBox" Height="80" AcceptsReturn="True"
+                                 TextWrapping="Wrap" VerticalContentAlignment="Top" Padding="8,6" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Content="通过" Click="Approve_Click" Width="120" Height="38"
+                                    Background="#059669" Foreground="White" BorderThickness="0"
+                                    FontSize="13" Cursor="Hand" />
+                            <Button Content="驳回" Click="Reject_Click" Width="120" Height="38"
+                                    Margin="12,0,0,0" Background="#DC2626" Foreground="White"
+                                    BorderThickness="0" FontSize="13" Cursor="Hand" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="MessageText" FontSize="12" Margin="0,12,0,0"
+                                   TextWrapping="Wrap" Foreground="#DC2626" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#F1F5F9" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0">
+            <TextBlock x:Name="StatusText" FontSize="11" Foreground="#6B7280"
+                       Margin="20,0" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</Window>

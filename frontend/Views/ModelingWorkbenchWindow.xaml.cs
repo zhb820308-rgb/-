@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using HelixToolkit.Wpf;
+using HullParametricSystem.Core;
 using HullParametricSystem.Core.Entities;
 using HullParametricSystem.Core.Exceptions;
 using HullParametricSystem.Core.Models;
@@ -24,10 +25,14 @@ public partial class ModelingWorkbenchWindow : Window
     private readonly ParameterValidator _validator = new();
     private readonly SchemeService _schemes = new();
     private readonly ExportService _export = new();
+    private readonly ReviewService _reviews = new();
+    private readonly TemplateService _templates = new();
 
     private HullModel? _model;
     private HydrostaticResult? _hydro;
     private bool _loadingTemplate;
+    private bool _canEdit;
+    private int? _lastSavedSchemeId;
 
     public ModelingWorkbenchWindow(UserSession user, string token, ShipProject project)
     {
@@ -36,19 +41,25 @@ public partial class ModelingWorkbenchWindow : Window
         _user = user;
         _token = token;
         _project = project;
+        _canEdit = user.Role == Roles.Designer && project.DesignerId == user.Id;
 
         TitleText.Text = $"{project.ProjectCode} · {project.Name}";
-        StatusText.Text = $"设计员：{user.Username}　|　船型：{project.ShipType}";
+        StatusText.Text = $"当前用户：{user.Username}（{RoleDisplay(user.Role)}）　|　船型：{project.ShipType}";
 
         LoadTemplates();
+
+        Loaded += (_, _) =>
+        {
+            ApplyReadOnlyMode();
+            LoadLatestScheme();
+        };
     }
 
     private void LoadTemplates()
     {
         try
         {
-            using var db = new ApplicationDbContext();
-            var templates = db.HullTemplates.OrderBy(t => t.Id).ToList();
+            var templates = _templates.List(_user.Id);
 
             _loadingTemplate = true;
             TemplateCombo.ItemsSource = templates;
@@ -219,8 +230,10 @@ public partial class ModelingWorkbenchWindow : Window
         {
             var parameters = ReadParameters();
             var snapshot = _schemes.Save(_project.Id, _user.Id, parameters, name, NoteBox.Text.Trim());
+            _lastSavedSchemeId = snapshot.Id;
             ShowInfo($"已保存 {snapshot.VersionTag}：{snapshot.SchemeName}");
             SchemeNameBox.Text = $"方案 {snapshot.Id}";
+            RefreshReviewStatus();
         }
         catch (AppException ex)
         {
@@ -252,7 +265,7 @@ public partial class ModelingWorkbenchWindow : Window
 
         try
         {
-            _export.ExportStl(_model, dialog.FileName);
+            _export.ExportStl(_model, dialog.FileName, _project.Id, _user.Id);
             ShowInfo($"已导出 STL：{dialog.FileName}");
         }
         catch (Exception ex)
@@ -281,7 +294,7 @@ public partial class ModelingWorkbenchWindow : Window
 
         try
         {
-            _export.ExportObj(_model, dialog.FileName);
+            _export.ExportObj(_model, dialog.FileName, _project.Id, _user.Id);
             ShowInfo($"已导出 OBJ：{dialog.FileName}");
         }
         catch (Exception ex)
@@ -310,7 +323,7 @@ public partial class ModelingWorkbenchWindow : Window
 
         try
         {
-            _export.ExportOffsetsCsv(_model, dialog.FileName);
+            _export.ExportOffsetsCsv(_model, dialog.FileName, _project.Id, _user.Id);
             ShowInfo($"已导出型值表：{dialog.FileName}");
         }
         catch (Exception ex)
@@ -340,7 +353,7 @@ public partial class ModelingWorkbenchWindow : Window
         try
         {
             var curves = _hydrostatic.CalculateCurves(_model, 12);
-            _export.ExportHydroCsv(curves, dialog.FileName);
+            _export.ExportHydroCsv(curves, dialog.FileName, _project.Id, _user.Id);
             ShowInfo($"已导出静水力表：{dialog.FileName}");
         }
         catch (Exception ex)
@@ -373,6 +386,158 @@ public partial class ModelingWorkbenchWindow : Window
     {
         new SchemeCompareWindow(_project, _user).Show();
     }
+
+    private void ApplyReadOnlyMode()
+    {
+        if (_canEdit)
+        {
+            return;
+        }
+
+        foreach (var box in new[] { LppBox, BBox, DBox, TBox, CBBox, CMBox, CWPBox, KpmBox, BetaBox })
+        {
+            box.IsReadOnly = true;
+            box.Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6));
+        }
+
+        TemplateCombo.IsEnabled = false;
+        SaveButton.Visibility = Visibility.Collapsed;
+        SubmitReviewButton.Visibility = Visibility.Collapsed;
+        DeriveButton.Visibility = Visibility.Collapsed;
+        ExportPanel.Visibility = Visibility.Collapsed;
+        ReadOnlyHint.Visibility = Visibility.Visible;
+    }
+
+    private void LoadLatestScheme()
+    {
+        try
+        {
+            var latest = _schemes.List(_project.Id, _user.Id).LastOrDefault();
+            if (latest is null)
+            {
+                return;
+            }
+            _lastSavedSchemeId = latest.Id;
+            RefreshReviewStatus();
+        }
+        catch (AppException)
+        {
+            // 无可见方案时保持初始状态
+        }
+    }
+
+    private void RefreshReviewStatus()
+    {
+        if (_lastSavedSchemeId is null)
+        {
+            ReviewStatusText.Text = "尚未保存方案";
+            SubmitReviewButton.IsEnabled = false;
+            DeriveButton.Visibility = Visibility.Collapsed;
+            ReviewCommentText.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        try
+        {
+            var snapshot = _schemes.Get(_lastSavedSchemeId.Value, _user.Id);
+            ReviewStatusText.Text = $"{snapshot.VersionTag}：{TranslateStatus(snapshot.ReviewStatus)}";
+
+            var history = _reviews.GetHistory(snapshot.Id, _user.Id);
+            var lastRejected = history.LastOrDefault(r => r.Decision == ReviewDecision.Rejected);
+            var isRejected = snapshot.ReviewStatus == ReviewStatus.Rejected && lastRejected is not null;
+
+            if (isRejected)
+            {
+                ReviewCommentText.Text = $"驳回意见（{lastRejected!.ReviewerName}）：{lastRejected.Comment}";
+                ReviewCommentText.Visibility = Visibility.Visible;
+                DeriveButton.Visibility = _canEdit ? Visibility.Visible : Visibility.Collapsed;
+                DeriveButton.IsEnabled = _canEdit;
+            }
+            else
+            {
+                ReviewCommentText.Visibility = Visibility.Collapsed;
+                DeriveButton.Visibility = Visibility.Collapsed;
+            }
+
+            SubmitReviewButton.IsEnabled = _canEdit
+                && (snapshot.ReviewStatus == ReviewStatus.Draft || snapshot.ReviewStatus == ReviewStatus.Rejected);
+        }
+        catch (AppException ex)
+        {
+            ReviewStatusText.Text = ex.Message;
+        }
+    }
+
+    private void SubmitReview_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastSavedSchemeId is null)
+        {
+            ShowError("请先保存方案");
+            return;
+        }
+
+        try
+        {
+            _reviews.Submit(_lastSavedSchemeId.Value, _user.Id);
+            ShowInfo("已提交评审，等待审校员处理");
+            RefreshReviewStatus();
+        }
+        catch (AppException ex)
+        {
+            ShowError(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"提交失败：{ex.Message}");
+        }
+    }
+
+    private void Derive_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastSavedSchemeId is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var name = SchemeNameBox.Text.Trim();
+            if (string.IsNullOrEmpty(name))
+            {
+                name = "修订方案";
+            }
+
+            var derived = _schemes.Derive(_lastSavedSchemeId.Value, _user.Id, name, "基于驳回意见修订");
+            _lastSavedSchemeId = derived.Id;
+            ShowInfo($"已派生 {derived.VersionTag}，可修改参数后重新保存或直接提交评审");
+            RefreshReviewStatus();
+        }
+        catch (AppException ex)
+        {
+            ShowError(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            ShowError($"派生失败：{ex.Message}");
+        }
+    }
+
+    private static string TranslateStatus(string status) => status switch
+    {
+        ReviewStatus.Draft => "草稿",
+        ReviewStatus.Pending => "待审",
+        ReviewStatus.Approved => "已通过",
+        ReviewStatus.Rejected => "已驳回",
+        _ => status,
+    };
+
+    private static string RoleDisplay(string role) => role switch
+    {
+        Roles.Designer => "设计员",
+        Roles.Reviewer => "审校员",
+        Roles.Admin => "管理员",
+        _ => role,
+    };
 
     private void Back_Click(object sender, RoutedEventArgs e) => Close();
 

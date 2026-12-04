@@ -21,6 +21,12 @@ public class HullScheme
 
     public int? CreatorId { get; set; }
 
+    /// <summary>评审状态：draft / pending / approved / rejected。</summary>
+    public string ReviewStatus { get; set; } = HullParametricSystem.Core.ReviewStatus.Draft;
+
+    /// <summary>提交评审时间（UTC）；未提交为空。</summary>
+    public DateTime? SubmittedAt { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -28,4 +34,7 @@ public class HullScheme
     public ShipProject? Project { get; set; }
 
     public User? Creator { get; set; }
+
+    /// <summary>评审历史（只追加，不覆盖）。</summary>
+    public ICollection<ReviewRecord> ReviewRecords { get; set; } = new List<ReviewRecord>();
 }

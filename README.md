@@ -21,6 +21,9 @@
 4. 二维型线图生成与剖面切片
 5. 静水力性能计算与曲线分析
 6. 方案版本管理与多方案对比
+7. 方案评审流程（提交 / 待审 / 通过 / 驳回 / 历史）
+8. 管理员用户管理（角色调整 / 密码重置 / 启用停用）
+9. 母型船模板管理（新增 / 修改 / 删除）
 
 ## 快速开始
 
@@ -39,12 +42,12 @@ dotnet run --project frontend/HullParametricSystem.UI.csproj
 ## 自动化测试
 
 ```bash
-for p in AuthSelfTest ParamValidatorTest BSplineTest ModelingTest SlicerTest HydrostaticTest IntegrationTest; do
+for p in AuthSelfTest ParamValidatorTest BSplineTest ModelingTest SlicerTest HydrostaticTest IntegrationTest AccessControlTest MigrationTest ReviewTest AdminTest TemplateTest; do
   dotnet run --project tools/$p/$p.csproj
 done
 ```
 
-7 个自测项目、173 项断言全部通过。
+12 个自测项目、254 项断言全部通过。
 
 ## 目录结构
 
